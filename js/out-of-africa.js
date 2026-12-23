@@ -1,6 +1,6 @@
 // Send people out of Africa. You choose when they set off; the evidence says when they really arrived.
 import { T, V, stars, slider, button, readout, meter, glow, clamp, smooth, damp, lerp, person, reduce } from './engine.js';
-import { earth, air, spot, facing, nearest, NIGHT, R } from './earth.js';
+import { earth, air, weather, spot, facing, nearest, NIGHT, R } from './earth.js';
 import { sfx } from './sound.js';
 
 // name, place, who can send people there, years ago, how close counts, what we know
@@ -23,12 +23,12 @@ export default {
   look: NIGHT,
   build(ctx) {
     const { scene, dock, frame, tag, press, turn, view, sun, camera } = ctx, dir = V(0, 0.1, 1), by = Object.fromEntries(STEPS.map(s => [s.id, s]));
-    scene.add(stars(900, 8, 1.5, -1)); const ball = earth(); scene.add(ball, air('#b7a2ff'));
+    scene.add(stars(900, 8, 1.5, -1)); const ball = earth(); const sky = weather(9, 20); scene.add(ball, air('#b7a2ff'), sky);
     const seen = at => at.clone().normalize().dot(camera.position.clone().normalize()) > 0.25, up = V(0, 1, 0);
     let year = 70, chill = 0.45, pick = null, good = 0, walk = null; const there = new Set(['africa']);
-    const people = (at, n) => { const g = new T.Group(); for (let i = 0; i < n; i++) { const p = person(['#b4562e', '#8a4a2a', '#c98a3a'][i % 3], ['#f0c46a', '#e8e0cc', '#d9643a'][i % 3], ['#7a4a2c', '#8a5836'][i % 2]); p.scale.setScalar(0.5); p.position.set((i - (n - 1) / 2) * 0.17, 0, (i % 2) * 0.13); g.add(p); } g.position.copy(at); g.quaternion.setFromUnitVectors(up, at.clone().normalize()); scene.add(g); return g; };
+    const people = (at, n) => { const g = new T.Group(); for (let i = 0; i < n; i++) { const p = person(['#b4562e', '#8a4a2a', '#c98a3a'][i % 3], ['#f0c46a', '#e8e0cc', '#d9643a'][i % 3], ['#6b3f26', '#7d4c30', '#5d3622'][i % 3], [{ wear: 'kilt', bare: true, hold: 'staff', arms: [0.2, 0.9], hat: 'band' }, { wear: 'dress', hat: 'bun', hold: 'basket', arms: [1, 1] }, { wear: 'kilt', bare: true, hold: 'pole', arms: [0.3, 1], hair: '#1c1412' }][i % 3]); p.scale.setScalar(0.66); p.position.set((i - (n - 1) / 2) * 0.24, 0, (i % 2) * 0.13); g.add(p); } g.position.copy(at); g.quaternion.setFromUnitVectors(up, at.clone().normalize()); scene.add(g); return g; };
     people(spot(...by.africa.at, R * 1.015), 3);
-    const tags = STEPS.map(s => { const g = press(s.name, spot(...s.at, R * 1.1), '', () => choose(s)); g.s = s; g.off = () => !seen(spot(...s.at)); return g; });
+    const tags = STEPS.map(s => { const g = press(s.name, spot(...s.at, R * 1.17), '', () => choose(s)); g.s = s; g.off = () => !seen(spot(...s.at)); return g; });
     ctx.goal('Choose a glowing place, set the date you think people first lived there, then send them.');
     const time = slider(dock, { id: 'years', label: 'People arrive', min: 10, max: 75, step: 1, value: year, show: v => `${v},000 years ago`, on: v => { year = v; } });
     const send = button(dock, 'Choose a place first', () => go()), score = meter(dock, 'Close guesses'), out = readout(dock); send.disabled = true; out.textContent = 'Watch the ice and the coastlines as you move the date. Drag to turn the globe.';
@@ -48,7 +48,8 @@ export default {
     STEPS.forEach(s => { delete s.ok; }); paint(); const first = facing(18, 40, dir); view.yaw.v = view.yaw.to = first[0]; view.pitch.v = view.pitch.to = first[1];
     frame(12.4, 12.4, V(0, 0, 0), dir, [99, 1.1, true]); let shown = -1;
     ctx.debug = { solve(d = 0) { const s = STEPS.find(open); year = s.when + d; time.set(year); choose(s); go(); } }; window.play = ctx.debug;
-    return { update(dt, t) {
+    return { still: false, update(dt, t) {
+      sky.rotation.y = t * 0.004;
       chill += (cold(year) - chill) * damp(4, dt); if (Math.abs(chill - shown) > 0.012) { shown = chill; ball.cold(chill); }
       sun.position.copy(camera.position).normalize().multiplyScalar(40).applyAxisAngle(up, -0.75); sun.position.y += 16;
       if (walk) { walk.k = reduce ? 1 : Math.min(1, walk.k + dt / 2.2); const i = Math.min(walk.pts.length - 1, Math.floor(walk.k * (walk.pts.length - 1))), p = walk.pts[i]; walk.who.position.copy(p).addScaledVector(p.clone().normalize(), -0.06 + Math.abs(Math.sin(t * 9)) * 0.03); walk.who.quaternion.setFromUnitVectors(up, p.clone().normalize()); walk.line.geometry.setDrawRange(0, Math.floor(walk.k * 60) * 30); if (walk.k >= 1) arrive(); }

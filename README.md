@@ -31,15 +31,18 @@ Early dates are estimates. Stars and relics are saved only in the browser you pl
 ## How it's built
 
 - **Plain HTML, CSS and JavaScript modules:** no framework and no build step.
-- **Three.js 0.170** and the two fonts (Caprasimo and Figtree) are served from this repo, so nothing loads from a CDN.
+- **Three.js 0.170** and all the fonts are served from this repo, so nothing loads from a CDN.
 - **One file per game:** each `js/<moment-id>.js` exports `{ look, build }`.
 
 ```
 index.html          shell and styles
+css/panels.css      the panel each era is played from (papyrus, brass, clipboard…)
 js/main.js          timeline, stars, relics and questions
 js/engine.js        shared Three.js stage, controls and input
 js/content.js       all the text, dates, sources and colours
 js/globe.js         the home globe
+js/earth.js         draws the Earth, with js/landmask.js for the coastlines
+js/icons.js         the timeline icons
 js/<moment-id>.js   one game per moment
 ```
 
@@ -53,4 +56,4 @@ Then open http://localhost:8000.
 
 ## Credits
 
-Built with [Claude Code](https://claude.com/claude-code). Land outlines come from [Natural Earth](https://www.naturalearthdata.com/) (public domain). Three.js is under the MIT License, and both fonts are under the SIL Open Font License; the licence texts sit beside the files.
+Built with [Claude Code](https://claude.com/claude-code). Land outlines come from [Natural Earth](https://www.naturalearthdata.com/) (public domain). Three.js is under the MIT License, Special Elite is under the Apache License 2.0, and the other fonts are under the SIL Open Font License; the licence texts sit beside the files.

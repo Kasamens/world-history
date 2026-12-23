@@ -65,10 +65,10 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 
 #arc { position: relative; height: 92px; background: var(--deep); color: #fff; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
 #arc > div { position: relative; height: 100%; width: 100%; max-width: 1040px; margin: auto; }
-#stops { position: absolute; inset: 0 0 34px; display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); } #stops::before { content: ""; position: absolute; left: 3.3%; right: 3.3%; top: 27px; height: 2px; background: #ffffff45; }
-#stops a { position: relative; display: grid; place-items: center; text-decoration: none; } #stops i { position: absolute; top: 28px; left: 50%; translate: -50% -50%; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: scale .2s; } #stops a:first-child i { width: 20px; height: 20px; background: #5bb0e8; }
-#stops .won i { background: #f7b42c; } #stops a:hover i { scale: 1.4; } #stops [aria-current] i { width: 24px; height: 24px; background: var(--orb); box-shadow: 0 0 0 6px color-mix(in srgb, var(--orb) 30%, transparent); }
-#stops span { position: absolute; top: 40px; left: 0; right: 0; text-align: center; font-size: 13px; line-height: 1; letter-spacing: -1px; color: #f7c04a; }
+#stops { position: absolute; inset: 0 0 34px; display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); } #stops::before { content: ""; position: absolute; left: 3.3%; right: 3.3%; top: 24px; height: 2px; background: #ffffff45; }
+#stops a { position: relative; display: grid; place-items: center; text-decoration: none; } #stops i { position: absolute; top: 25px; left: 50%; translate: -50% -50%; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--deep) 80%, #fff); color: #fff; box-shadow: 0 0 0 3px var(--deep); transition: scale .2s; } #stops svg { width: 20px; height: 20px; }
+#stops .won i { background: #f7b42c; color: #2a1c05; } #stops a:hover i { scale: 1.18; } #stops [aria-current] i { width: 40px; height: 40px; background: var(--orb); color: #1c1710; box-shadow: 0 0 0 4px color-mix(in srgb, var(--orb) 32%, var(--deep)); } #stops [aria-current] svg { width: 26px; height: 26px; }
+#stops span { position: absolute; top: 47px; left: 0; right: 0; text-align: center; font-size: 11px; line-height: 1; letter-spacing: -1px; color: #f7c04a; }
 #caption { position: absolute; left: -40px; right: -40px; bottom: 9px; text-align: center; font-size: 14px; line-height: 1.25; white-space: nowrap; pointer-events: none; } #caption b { font-weight: 650; margin-right: 10px; font-size: 16px; color: var(--orb); }
 .nudge { padding: 0 16px; } .nudge a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #ffffff22; } .nudge a:hover { background: #ffffff3d; } .nudge .none { visibility: hidden; }
 
@@ -95,12 +95,13 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
   #tools { top: 12px; right: 12px; gap: 6px; } #redo { order: -1; }
   #dock { margin: 0; border-radius: 0; background: var(--page); padding: 14px 16px 16px; gap: 11px; } #line { padding: 14px 16px 0; background: var(--page); font-size: 15.5px; } #line:has(+ #dock:not(:empty)) { margin: 0; }
   #win { left: 50%; width: min(440px, 100% - 24px); padding: 16px; gap: 12px; } #win img { width: 76px; height: 76px; } #win h2 { font-size: 22px; } #win p { font-size: 15px; }
-  #arc { height: 82px; } #stops i { width: 9px; height: 9px; } #stops [aria-current] i { width: 18px; height: 18px; } #stops span { display: none; } .nudge { padding: 0 8px; } #caption span { display: inline-block; }
+  #arc { height: 82px; } #stops i { width: 9px; height: 9px; box-shadow: none; background: #fff; } #stops svg { display: none; } #stops [aria-current] svg { display: block; width: 20px; height: 20px; } #stops [aria-current] i { width: 30px; height: 30px; } #stops span { display: none; } .nudge { padding: 0 8px; } #caption span { display: inline-block; }
   #read section { grid-template-columns: minmax(0, 1fr); } #read h2, #read section > :not(h2) { grid-column: 1; grid-row: auto; } #read h2 { margin-bottom: 14px; }
 }
 @media (max-width: 480px) { .tag { padding: 3px 7px 4px; font-size: 13px; } .tag.big b { font-size: 19px; } .tag.pin::after { height: 16px; } .go button { padding: 5px 8px 6px; font-size: 13px; } #caption b { display: block; margin: 0; } #caption { bottom: 5px; } #stops { bottom: 40px; } #stops::before { top: 21px; } #stops i { top: 22px; } #win .fact { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
+<link rel="stylesheet" href="css/panels.css">
 </head>
 <body>
 <header id="stage">
