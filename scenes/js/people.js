@@ -5,11 +5,11 @@ export const ACT = { stand: 0, walk: 1, haul: 2, hammer: 3, carry: 4, lead: 5, k
 export const LOOK = { short: 0, shaved: 1, cloth: 2, curls: 3, woman: 4, child: 5, hero: 6, mason: 7, girl: 8, youth: 9 }, FACE = { calm: 0, smile: 1, strain: 2, joy: 3, awe: 4 };
 const WHO = ['man', 'elder', 'cloth', 'youth', 'woman', 'boy', 'ipi', 'mason', 'girl', 'youth'], here = new URL('../art/', import.meta.url).href;
 const image = async (f, flip) => { const t = await new T.TextureLoader().loadAsync(here + f); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.flipY = flip; return t; };
-export async function loadPeople() {
+export async function loadPeople(step = () => {}) {
   const got = await fetch(here + 'people.bin'), raw = await new Response(got.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), len = new DataView(raw).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, len))), o = 4 + len, view = ([at, n], K) => new K(raw, o + at, n);
-  const [man, elder, woman, strip] = await Promise.all([image('skin-man.jpg', true), image('skin-elder.jpg', true), image('skin-woman.jpg', true), createImageBitmap(await (await fetch(here + 'small.jpg')).blob())]), S = strip.width, N = strip.height / S, c = document.createElement('canvas'); c.width = S; c.height = strip.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(strip, 0, 0); const arr = new T.DataArrayTexture(new Uint8Array(x.getImageData(0, 0, S, S * N).data.buffer), S, S, N); Object.assign(arr, { colorSpace: T.SRGBColorSpace, wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true });
+  step(); const [man, elder, woman, strip] = await Promise.all([image('skin-man.jpg', true), image('skin-elder.jpg', true), image('skin-woman.jpg', true), createImageBitmap(await (await fetch(here + 'small.jpg')).blob())]), S = strip.width, N = strip.height / S, c = document.createElement('canvas'); c.width = S; c.height = strip.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(strip, 0, 0); const arr = new T.DataArrayTexture(new Uint8Array(x.getImageData(0, 0, S, S * N).data.buffer), S, S, N); Object.assign(arr, { colorSpace: T.SRGBColorSpace, wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true });
   for (const p of head.people) { p.table = bake(p); p.map = { man, elder, woman }[p.skin]; p.geo = p.levels.map(l => { const g = new T.InstancedBufferGeometry(), at = (n, k, K, s) => g.setAttribute(n, new T.BufferAttribute(view(k, K), s, false)); g.setIndex(new T.BufferAttribute(view(l.ix, Uint16Array), 1)); at('position', l.pos, Int16Array, 3); at('normal', l.nor, Int8Array, 3); at('uv', l.uv, Int16Array, 2); at('bone', l.bone, Uint8Array, 4); at('wt', l.wt, Uint8Array, 4); at('kind', l.kind, Uint8Array, 1); if (l.face) for (let k = 0; k < 4; k++) { const b = new T.InterleavedBuffer(view(l.face, Int8Array), 12); g.setAttribute('face' + k, new T.InterleavedBufferAttribute(b, 3, k * 3, false)); } return g; }); }
-  return { people: Object.fromEntries(head.people.map(p => [p.name, p])), arr };
+  step(); return { people: Object.fromEntries(head.people.map(p => [p.name, p])), arr };
 }
 const POSE = `
 attribute vec4 bone, wt, iPos, iAct, iLook; attribute float kind; uniform sampler2D table; uniform float clock; uniform vec3 neck; varying vec3 vRest; varying vec2 vU; flat varying float vKind; flat varying vec4 vWho;
@@ -18,7 +18,7 @@ attribute vec3 face0, face1, face2, face3;
 #endif
 vec3 qr(vec4 q, vec3 v) { return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 void body(inout vec3 p, inout vec3 n) {
-  p /= 8000.; n /= 127.; vRest = p; vU = uv / 4096.; float prop = floor(kind / 16. + .01); vKind = kind - prop * 16.; float act = floor(iAct.x + .5), seed = iAct.w; vWho = vec4(seed, iLook.y, iLook.z, iLook.w);
+  float prop_ = floor(kind / 16. + .01); p /= 8000.; n /= 127.; if (prop_ == 2.) p.y -= .05; vRest = p; vU = uv / 4096.; float prop = floor(kind / 16. + .01); vKind = kind - prop * 16.; float act = floor(iAct.x + .5), seed = iAct.w; vWho = vec4(seed, iLook.y, iLook.z, iLook.w);
   float has = act == ${M.hammer}. || act == ${M.chisel}. ? 1. : act == ${M.carry}. ? 2. : act == ${M.lead}. || act == ${M.staff}. ? 3. : act == ${M.pour}. ? 4. : act == ${M.sit}. ? 5. : act == ${M.reap}. ? 6. : act == ${M.rowL}. || act == ${M.rowR}. ? 7. : 0.;
   if (prop > .5 && abs(prop - has) > .5) { p = vec3(0., -90., 0.); n = vec3(0., 1., 0.); return; }
   #if LEVEL < 2
@@ -42,7 +42,7 @@ vec3 dye(float k) { k = fract(k); return k < .3 ? vec3(.42, .10, .055) : k < .5 
 vec3 lay(float l) { return texture(small_, vec3(vU.x, 1. - vU.y, l)).rgb; }
 vec3 paint(vec3 skin_) {
   float seed = vWho.x, k = floor(vKind + .5);
-  if (k == 0.) { isSkin = 1.; float l = dot(skin_, vec3(.33)); rough = mix(.62, .5, smoothstep(.02, .2, l)); hgt = l * 1.6; bumpy = .5; return skin_ * mix(vec3(1.56, 1.66, 1.68), vec3(.9, .94, .95), fract(seed * 7.31) * vWho.y); }
+  if (k == 0.) { isSkin = 1.; float l = dot(skin_, vec3(.33)); rough = mix(.62, .5, smoothstep(.02, .2, l)); hgt = l * 1.6; bumpy = .5; return skin_ * mix(vec3(1.95, 2.02, 2.0), vec3(1.14, 1.2, 1.24), fract(seed * 7.31) * vWho.y); }
   if (k == 1.) { rough = .92; vec3 c = lay(0.); hgt = c.g; bumpy = .55; c *= mix(vec3(.9, .85, .74), vec3(1.05, 1.04, 1.02), fract(seed * 3.7)); float dust_ = smoothstep(1.1, .4, vRest.y) * vWho.y; return c * mix(vec3(1.), vec3(.82, .72, .58), dust_ * .6); }
   if (k == 2.) { rough = .72; return lay(1.) * .75; }
   if (k == 3.) { rough = .06; return lay(2.) * vec3(.82, .8, .78); }
@@ -62,6 +62,9 @@ export function crowd(max, kit) {
       const mat = new T.MeshStandardMaterial({ map: p.map, side: T.DoubleSide, shadowSide: T.FrontSide }); mat.onBeforeCompile = s => { bend(s, true); s.fragmentShader = PAINT + s.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb = paint(texture2D(map, vMapUv).rgb);').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;').replace('#include <normal_fragment_maps>', L > 1 ? '' : '{ vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float dt = dot(sx, r1); vec2 dh = vec2(dFdx(hgt), dFdy(hgt)) * .006 * bumpy * exp(-length(vViewPosition) * .12); vec3 gr = sign(dt) * (dh.x * r1 + dh.y * r2); normal = normalize(abs(dt) * normal - gr); }').replace('#include <opaque_fragment>', `
         #if NUM_DIR_LIGHTS > 0
         if (isSkin > .5) { float l_ = dot(normal, directionalLights[0].direction); outgoingLight += diffuseColor.rgb * vec3(1., .3, .15) * directionalLights[0].color * .05 * smoothstep(-.45, .05, l_) * smoothstep(.5, .05, l_); }
+        #endif
+        #if NUM_DIR_LIGHTS > 0
+        outgoingLight += diffuseColor.rgb * directionalLights[0].color * .05; if (vKind == 1. && !gl_FrontFacing) outgoingLight = max(outgoingLight, diffuseColor.rgb * directionalLights[0].color * .25);
         #endif
         #include <opaque_fragment>`); }; mat.customProgramCacheKey = () => 'folk' + L;
       const dm = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }); dm.onBeforeCompile = s => bend(s); dm.customProgramCacheKey = () => 'folkdepth' + L; const o = new T.Mesh(g, mat); o.customDepthMaterial = dm; o.frustumCulled = false; o.castShadow = o.receiveShadow = true; o.visible = false; q.o = o; mesh.add(o); return q; }) }; }
