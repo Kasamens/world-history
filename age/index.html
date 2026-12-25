@@ -10,12 +10,13 @@
 </head>
 <body>
 <main id="map" hidden>
-  <header><h1>World history in 3D</h1><p>One village is ready to lead. The other thirteen places are waiting to be rebuilt.</p></header>
+  <header><h1>World history in 3D</h1><p>Fourteen turning points. Lead a settlement where one grew up, or take a hand in what happened.</p></header>
   <div id="chart"><div id="world"><canvas id="sheet" width="1600" height="760" aria-hidden="true"></canvas><div id="pins"></div></div></div>
   <section id="brief" aria-live="polite"></section>
 </main>
 <main id="play" hidden>
   <div id="scene" tabindex="0" aria-label="The settlement. Arrow keys move the view."></div>
+  <div id="stage" hidden><div id="labels"></div></div>
   <div id="box" hidden></div>
   <header id="bar">
     <ul id="stock"></ul>
@@ -28,6 +29,8 @@
   <footer id="panel">
     <div id="orders"><div id="grid" role="group" aria-label="Orders"></div><p id="tip"></p></div>
     <div id="who"></div>
+    <div id="dock"></div><div id="words"></div>
+    <div id="card"><img alt=""><div><h2></h2><p></p><button type="button" id="redo">Start again</button></div></div>
     <div id="mini"><canvas id="radar" width="440" height="228" aria-label="Map of the valley. Press to look somewhere."></canvas><div id="quick"><button type="button" id="idle"></button><button type="button" id="every">Everyone</button></div></div>
   </footer>
 </main>
