@@ -61,7 +61,7 @@ vec3 paint(vec3 skin_) {
   if (k == 16.) { rough = .42; return vec3(.30, .31, .32); }
   if (k == 17.) { rough = .06; return vec3(.55, .33, .08); }
   if (k == 18.) { rough = .86; vec3 c = lay(0.); hgt = c.g; bumpy = .5; return vec3(.80, .80, .78) * even(0.); }
-  if (k == 19.) { rough = .95; vec2 u = vec2(vU.x * 5.2 + sin(vU.y * 9.) * .25, vU.y * .6); float n = texture(small_, vec3(u, 1.)).g / max(texture(small_, vec3(u, 1.), 6.).g, .004), m = texture(small_, vec3(vU * .37, 5.)).g * 2.2; hgt = n * .5; bumpy = 1.4; return mix(vec3(.34, .19, .085), vec3(.19, .10, .05), clamp(fract(seed * 9.7) * .6 + m * .6 - .3, 0., 1.)) * (.35 + .65 * n) * (.7 + .4 * m); }
+  if (k == 19.) { rough = .95; vec2 u = vec2(vU.x * 7. + sin(vU.y * 9.) * .2, vU.y * .8); float n = pow(texture(small_, vec3(u, 5.)).g / max(texture(small_, vec3(u, 5.), 4.).g, .02), 2.2), m = texture(small_, vec3(vU * .37, 5.)).g * 2.2; hgt = n * .5; bumpy = 1.4; return mix(vec3(.34, .19, .085), vec3(.19, .10, .05), clamp(fract(seed * 9.7) * .6 + m * .6 - .3, 0., 1.)) * (.35 + .65 * n) * (.7 + .4 * m); }
   if (k == 20.) { rough = .85; vec3 c = lay(6.); hgt = c.g; bumpy = 1.2; return c * vec3(1.25, 1.22, 1.05); }
   if (k == 21.) { rough = .8; vec3 c = lay(0.); return vec3(.035, .033, .036) * (.6 + .6 * c.g); }
   if (k == 24.) { rough = .35; return vec3(.03); }
